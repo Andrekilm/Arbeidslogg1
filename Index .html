@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Arbeidslogg" />
+  <title>Arbeidslogg</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+
+    header {
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 2px;
+      color: var(--accent);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .form-grid.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      width: 100%;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea,
+    select {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: block;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 1rem;
+      font-family: inherit;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    /* Sørger for at datofeltet på iPhone/Safari ikke stikker ut til høyre */
+    input[type="date"] {
+      min-height: 44px;
+      line-height: 1.25;
+      padding-right: 10px;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .location-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .location-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active {
+      opacity: 0.85;
+    }
+
+    .btn-primary {
+      background: var(--accent-dark);
+      color: #ffffff;
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1rem;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-gps {
+      background: var(--surface-2);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      padding: 0 12px;
+      font-size: 0.88rem;
+    }
+
+    .btn-small {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .btn-edit {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+    }
+
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 440px) {
+      .export-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .filter-bar {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .entries-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .entry {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .entry-location {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .entry-hours {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .entry-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .entry-desc {
+      font-size: 0.94rem;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 10px;
+    }
+
+    .entry-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 24px 12px;
+      font-size: 0.92rem;
+    }
+
+    .status-msg {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+      min-height: 18px;
+    }
+
+    .status-msg.ok {
+      color: var(--success);
+    }
+
+    .status-msg.err {
+      color: #fca5a5;
+    }
+
+    .cancel-edit {
+      background: transparent;
+      color: var(--warning);
+      font-size: 0.85rem;
+      padding: 4px 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Arbeidslogg</h1>
+      <p class="subtitle">Registrer timer, lokasjon og utført arbeid</p>
+    </header>
+
+    <section class="stats" aria-label="Oppsummering">
+      <div class="stat-card">
+        <div class="stat-label">Totalt timer</div>
+        <div class="stat-value" id="totalHours">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Antall oppføringer</div>
+        <div class="stat-value" id="totalCount">0</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span id="formTitle">Ny registrering</span>
+        <button type="button" class="cancel-edit" id="cancelEditBtn" style="display: none;">Avbryt redigering</button>
+      </div>
+
+      <form id="logForm" class="form-grid">
+        <div class="form-grid two-col">
+          <div class="field">
+            <label for="dateInput">Dato</label>
+            <input type="date" id="dateInput" required />
+          </div>
+          <div class="field">
+            <label for="hoursInput">Timer</label>
+            <input type="number" id="hoursInput" step="0.25" min="0.25" placeholder="f.eks. 2.5" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="locationInput">Lokasjon</label>
+          <div class="location-row">
+            <input type="text" id="locationInput" placeholder="Sted, adresse eller kunde" required />
+            <button type="button" class="btn-gps" id="gpsBtn" title="Hent posisjon">GPS</button>
+          </div>
+          <div class="status-msg" id="gpsStatus"></div>
+        </div>
+
+        <div class="field">
+          <label for="workInput">Hva ble gjort</label>
+          <textarea id="workInput" placeholder="Beskriv arbeidet som ble utført på stedet..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submitBtn">Lagre i logg</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Eksporter database</div>
+      <div class="export-grid">
+        <button type="button" class="btn-secondary" id="exportExcelBtn">Eksporter Excel</button>
+        <button type="button" class="btn-secondary" id="exportWordBtn">Eksporter Word</button>
+        <button type="button" class="btn-secondary" id="exportCsvBtn">Eksporter CSV</button>
+      </div>
+      <div class="status-msg" id="exportStatus"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">Loggførte økter</div>
+      <div class="filter-bar">
+        <div class="field">
+          <label for="searchInput">Søk i lokasjon eller arbeid</label>
+          <input type="text" id="searchInput" placeholder="Søk..." />
+        </div>
+        <div class="field">
+          <label for="locationFilter">Filtrer på lokasjon</label>
+          <select id="locationFilter">
+            <option value="">Alle lokasjoner</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="entries-list" id="entriesList"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "arbeidslogg_oppføringer_v1";
+      let entries = [];
+      let editingId = null;
+
+      const dateInput = document.getElementById("dateInput");
+      const hoursInput = document.getElementById("hoursInput");
+      const locationInput = document.getElementById("locationInput");
+      const workInput = document.getElementById("workInput");
+      const logForm = document.getElementById("logForm");
+      const formTitle = document.getElementById("formTitle");
+      const submitBtn = document.getElementById("submitBtn");
+      const cancelEditBtn = document.getElementById("cancelEditBtn");
+      const gpsBtn = document.getElementById("gpsBtn");
+      const gpsStatus = document.getElementById("gpsStatus");
+      const searchInput = document.getElementById("searchInput");
+      const locationFilter = document.getElementById("locationFilter");
+      const entriesList = document.getElementById("entriesList");
+      const totalHoursEl = document.getElementById("totalHours");
+      const totalCountEl = document.getElementById("totalCount");
+      const exportStatus = document.getElementById("exportStatus");
+
+      function getTodayISO() {
+        const now = new Date();
+        const offset = now.getTimezoneOffset();
+        const local = new Date(now.getTime() - offset * 60000);
+        return local.toISOString().slice(0, 10);
+      }
+
+      function loadEntries() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          entries = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(entries)) entries = [];
+        } catch (err) {
+          entries = [];
+        }
+      }
+
+      function saveEntries() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+        } catch (err) {
+          alert("Kunne ikke lagre lokalt på enheten.");
+        }
+      }
+
+      function formatNumberNO(num) {
+        return Number(num).toLocaleString("nb-NO", {
+          minimumFractionDigits: 0,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function formatDateNO(isoDate) {
+        if (!isoDate) return "";
+        const parts = isoDate.split("-");
+        if (parts.length !== 3) return isoDate;
+        return `${parts[2]}.${parts[1]}.${parts[0]}`;
+      }
+
+      function escapeHTML(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function getFilteredEntries() {
+        const q = searchInput.value.trim().toLowerCase();
+        const loc = locationFilter.value;
+
+        return entries
+          .filter((item) => {
+            const matchesLoc = !loc || item.location === loc;
+            const matchesQuery =
+              !q ||
+              (item.location && item.location.toLowerCase().includes(q)) ||
+              (item.work && item.work.toLowerCase().includes(q)) ||
+              (item.date && item.date.includes(q));
+            return matchesLoc && matchesQuery;
+          })
+          .sort((a, b) => {
+            if (b.date !== a.date) return b.date.localeCompare(a.date);
+            return b.createdAt - a.createdAt;
+          });
+      }
+
+      function updateLocationFilter() {
+        const currentVal = locationFilter.value;
+        const uniqueLocations = Array.from(
+          new Set(entries.map((e) => e.location).filter(Boolean))
+        ).sort((a, b) => a.localeCompare(b, "nb"));
+
+        locationFilter.innerHTML = '<option value="">Alle lokasjoner</option>';
+        uniqueLocations.forEach((loc) => {
+          const opt = document.createElement("option");
+          opt.value = loc;
+          opt.textContent = loc;
+          locationFilter.appendChild(opt);
+        });
+
+        if (uniqueLocations.includes(currentVal)) {
+          locationFilter.value = currentVal;
+        } else {
+          locationFilter.value = "";
+        }
+      }
+
+      function render() {
+        updateLocationFilter();
+        const filtered = getFilteredEntries();
+
+        const sumHours = filtered.reduce((acc, item) => acc + (Number(item.hours) || 0), 0);
+        totalHoursEl.textContent = formatNumberNO(sumHours);
+        totalCountEl.textContent = String(filtered.length);
+
+        if (filtered.length === 0) {
+          entriesList.innerHTML = '<div class="empty-state">Ingen loggførte økter funnet.</div>';
+          return;
+        }
+
+        entriesList.innerHTML = filtered
+          .map(
+            (item) => `
+          <article class="entry" data-id="${escapeHTML(item.id)}">
+            <div class="entry-top">
+              <div class="entry-location">${escapeHTML(item.location)}</div>
+              <div class="entry-hours">${escapeHTML(formatNumberNO(item.hours))} t</div>
+            </div>
+            <div class="entry-meta">Dato: ${escapeHTML(formatDateNO(item.date))}</div>
+            <div class="entry-desc">${escapeHTML(item.work)}</div>
+            <div class="entry-actions">
+              <button type="button" class="btn-small btn-edit" data-action="edit" data-id="${escapeHTML(item.id)}">Rediger</button>
+              <button type="button" class="btn-small btn-delete" data-action="delete"
